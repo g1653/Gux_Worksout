@@ -15,6 +15,33 @@ from generator.db import Activity, init_db, update_or_create_activity
 
 
 class GarminTests(unittest.TestCase):
+    def test_hainan_legs_hidden_only_when_combined_ride_is_exported(self):
+        from generator import Generator
+
+        generator = Generator.__new__(Generator)
+        generator.session = self.session
+
+        def add_ride(key):
+            self.session.add(
+                Activity(
+                    run_id=-key,
+                    garmin_id=key,
+                    type="Ride",
+                    start_date_local="2025-01-25 17:09:56",
+                )
+            )
+            self.session.commit()
+
+        def visible():
+            return {a["garmin_id"] for a in generator.loadForMapping()}
+
+        add_ride(448008318)
+        add_ride(448016200)
+        self.assertEqual(visible(), {448008318, 448016200})
+        add_ride(448066245)
+        self.assertEqual(visible(), {448066245, 448016200})
+        self.assertEqual(self.session.query(Activity).count(), 3)
+
     def test_invalid_epoch_date_is_preserved_but_excluded_from_dashboard(self):
         from generator import Generator
 

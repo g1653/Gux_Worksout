@@ -29,6 +29,21 @@ IGNORE_BEFORE_SAVING = os.getenv("IGNORE_BEFORE_SAVING", "").lower() in {
 }
 STRAVA_STREAM_RESOLUTION = os.getenv("STRAVA_STREAM_RESOLUTION")
 
+# The combined Hainan ride already contains these nine Garmin tracks.
+# Keep the originals in SQLite and show them if the combined ride is absent.
+HAINAN_RIDE = 448066245
+HAINAN_LEGS = {
+    446367176,
+    446677765,
+    447078674,
+    447241867,
+    447462720,
+    447710373,
+    447806704,
+    447806724,
+    448008318,
+}
+
 
 def _activity_polyline(activity):
     return activity.map and activity.map.summary_polyline or ""
@@ -281,7 +296,10 @@ class Generator:
             .filter(Activity.type.in_(MAPPING_TYPE))
             .filter(Activity.garmin_invalid_date.is_not(True))
             .order_by(Activity.start_date_local)
+            .all()
         )
+        if any(a.garmin_id == HAINAN_RIDE for a in activities):
+            activities = [a for a in activities if a.garmin_id not in HAINAN_LEGS]
         activity_list = []
 
         streak = 0
