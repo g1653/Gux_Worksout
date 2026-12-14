@@ -6455,5 +6455,23 @@
 "best_efforts_version": 2,
 "device_watts": true,
 "streak": 1
+},
+{
+"run_id": 21327894978,
+"name": "\u6cf3\u6c60\u6e38\u6cf3",
+"distance": 1500.0,
+"moving_time": "0:44:34.866943",
+"type": "Swim",
+"start_date": "2026-12-13 06:54:48",
+"start_date_local": "2026-12-13 14:54:48",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 134.0,
+"average_speed": 0.5609999895095825,
+"elevation_gain": null,
+"source": "strava",
+"metrics_source": "garmin",
+"garmin_id": 671974902,
+"streak": 2
 }
 ]
