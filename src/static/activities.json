@@ -6556,7 +6556,7 @@
 "streak": 3
 },
 {
-"run_id": -673152182,
+"run_id": 21383950057,
 "name": "\u660c\u5e73\u533a \u8dd1\u6b65",
 "distance": 10755.83984375,
 "moving_time": "0:57:00.252014",
@@ -6568,18 +6568,43 @@
 "average_heartrate": 164.0,
 "average_speed": 3.1419999599456787,
 "elevation_gain": 72.0,
+"source": "strava",
+"metrics_source": "garmin",
+"garmin_id": 673152182,
 "temperature_min": -0.4,
 "temperature_max": 1.0,
 "temperature_source": "open-meteo",
 "weather_code": 2,
 "weather_source": "open-meteo",
-"source": "garmin",
-"metrics_source": "garmin",
-"garmin_id": 673152182,
+"best_efforts": [
+{
+"name": "400m",
+"distance": 400.0,
+"elapsed_time": 112
+},
+{
+"name": "1K",
+"distance": 1000.0,
+"elapsed_time": 303
+},
+{
+"name": "5K",
+"distance": 5000.0,
+"elapsed_time": 1544
+},
+{
+"name": "10K",
+"distance": 10000.0,
+"elapsed_time": 3187
+}
+],
+"best_efforts_synced_at": "2026-12-18T20:17:56.367823+00:00",
+"best_efforts_version": 2,
+"device_watts": true,
 "streak": 1
 },
 {
-"run_id": -673260543,
+"run_id": 21383947033,
 "name": "\u660c\u5e73\u533a \u8db3\u7403",
 "distance": 8905.4296875,
 "moving_time": "1:55:20",
@@ -6591,7 +6616,7 @@
 "average_heartrate": 126.0,
 "average_speed": 1.1690000295639038,
 "elevation_gain": 53.0,
-"source": "garmin",
+"source": "strava",
 "metrics_source": "garmin",
 "garmin_id": 673260543,
 "streak": 1
