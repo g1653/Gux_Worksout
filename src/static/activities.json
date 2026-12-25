@@ -6643,5 +6643,55 @@
 "weather_code": 0,
 "weather_source": "open-meteo",
 "streak": 1
+},
+{
+"run_id": 21460286190,
+"name": "MyWhoosh - Hudayriyat Ascend",
+"distance": 16139.5,
+"moving_time": "0:45:33",
+"type": "VirtualRide",
+"start_date": "2026-12-25 03:21:12+00:00",
+"start_date_local": "2026-12-25 11:21:12",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 136.6,
+"average_speed": 5.905,
+"elevation_gain": 153.0,
+"source": "strava",
+"device_watts": true,
+"power_efforts": [
+{
+"duration": 5,
+"watts": 265.0,
+"start_time": 1228,
+"end_time": 1233
+},
+{
+"duration": 60,
+"watts": 194.75,
+"start_time": 1142,
+"end_time": 1202
+},
+{
+"duration": 300,
+"watts": 123.66,
+"start_time": 935,
+"end_time": 1235
+},
+{
+"duration": 1200,
+"watts": 113.34,
+"start_time": 55,
+"end_time": 1255
+},
+{
+"duration": 2400,
+"watts": 97.15916666666666,
+"start_time": 91,
+"end_time": 2491
+}
+],
+"power_efforts_synced_at": "2026-12-25T21:05:07.352552+00:00",
+"streak": 1
 }
 ]
