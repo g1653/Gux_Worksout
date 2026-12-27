@@ -6645,6 +6645,22 @@
 "streak": 1
 },
 {
+"run_id": 21480416579,
+"name": "\u665a\u95f4\u4e52\u4e53\u7403",
+"distance": 3135.0,
+"moving_time": "3:29:33",
+"type": "Workout",
+"start_date": "2026-12-21 12:05:09+00:00",
+"start_date_local": "2026-12-21 20:05:09",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 93.1,
+"average_speed": 0.249,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 1
+},
+{
 "run_id": 21460286190,
 "name": "MyWhoosh - Hudayriyat Ascend",
 "distance": 16139.5,
@@ -6695,7 +6711,59 @@
 "streak": 1
 },
 {
-"run_id": -675752631,
+"run_id": 21480417385,
+"name": "\u6d77\u6dc0\u533a \u5ba4\u5185\u9a91\u884c",
+"distance": 17108.8203125,
+"moving_time": "0:45:08",
+"type": "VirtualRide",
+"start_date": "2026-12-25 03:21:14",
+"start_date_local": "2026-12-25 11:21:14",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": null,
+"average_speed": 6.171000003814697,
+"elevation_gain": null,
+"source": "strava",
+"metrics_source": "garmin",
+"garmin_id": 675998302,
+"device_watts": true,
+"power_efforts": [
+{
+"duration": 5,
+"watts": 270.8,
+"start_time": 1205,
+"end_time": 1210
+},
+{
+"duration": 60,
+"watts": 192.03333333333333,
+"start_time": 1119,
+"end_time": 1179
+},
+{
+"duration": 300,
+"watts": 121.95666666666666,
+"start_time": 912,
+"end_time": 1212
+},
+{
+"duration": 1200,
+"watts": 110.10083333333333,
+"start_time": 32,
+"end_time": 1232
+},
+{
+"duration": 2400,
+"watts": 95.35333333333334,
+"start_time": 150,
+"end_time": 2550
+}
+],
+"power_efforts_synced_at": "2026-12-27T20:20:08.350040+00:00",
+"streak": 1
+},
+{
+"run_id": 21480417370,
 "name": "\u660c\u5e73\u533a \u5f92\u6b65",
 "distance": 11614.830078125,
 "moving_time": "3:00:15",
@@ -6707,14 +6775,14 @@
 "average_heartrate": 122.0,
 "average_speed": 0.7500000000000001,
 "elevation_gain": 764.0,
+"source": "strava",
+"metrics_source": "garmin",
+"garmin_id": 675752631,
 "temperature_min": -10.4,
 "temperature_max": -6.9,
 "temperature_source": "open-meteo",
 "weather_code": 0,
 "weather_source": "open-meteo",
-"source": "garmin",
-"metrics_source": "garmin",
-"garmin_id": 675752631,
 "streak": 2
 }
 ]
