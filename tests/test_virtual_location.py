@@ -1,4 +1,5 @@
-import sys, unittest
+import sys
+import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
