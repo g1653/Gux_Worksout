@@ -817,7 +817,7 @@ test('transport filters show only matching dates, distance, totals and labels', 
     assert.ok(markup.includes(`${labels[index]}热力图`));
     assert.ok(markup.includes(`${dates[index]}: 123.4 km`));
     assert.equal(
-      markup.match(/class="heatmap-day[^>]*title="[^\"]* km"/g)?.length,
+      markup.match(/class="heatmap-day[^>]*title="[^"]* km"/g)?.length,
       1
     );
     dates
@@ -1263,4 +1263,47 @@ test('annual change uses last year as the baseline and handles missing baselines
   assert.equal(percentChange(20, 5), '-75%');
   assert.equal(percentChange(20, 20), '0%');
   assert.equal(percentChange(0, 1), '—');
+});
+
+import {
+  estimate20K,
+  type PaceTimeline as SplitTimeline,
+} from '../src/review/longSplit';
+
+test('20K interpolates the faster window without counting pauses', () => {
+  const bins: NonNullable<SplitTimeline['bins']> = [
+    [0, 600, 600, 'running'],
+    [600, 3600, 300, 'running'],
+    [3600, 3660, null, 'paused'],
+    [3660, 6510, 300, 'running'],
+  ];
+  // Discard half of the slow kilometre, whether it comes first or last.
+  assert.equal(estimate20K(20500, { metric: 'pace', bins }), 6150);
+  const reverse = bins
+    .reverse()
+    .map(([a, b, p, s]) => [6510 - b, 6510 - a, p, s] as (typeof bins)[number]);
+  assert.equal(estimate20K(20500, { metric: 'pace', bins: reverse }), 6150);
+});
+test('20K excludes gaps and calibrates active bins to watch moving time', () => {
+  const data: SplitTimeline = {
+    metric: 'pace',
+    moving_time: 5980,
+    bins: [
+      [0, 3000, 300, 'running'],
+      [3000, 3030, null, 'unknown'],
+      [3030, 3050, 900, 'paused'],
+      [3050, 6050, 300, 'running'],
+    ],
+  };
+  assert.equal(estimate20K(20000, data), 5980);
+});
+test('20K ignores short runs and unusable timelines', () => {
+  const data: SplitTimeline = {
+    metric: 'pace',
+    bins: [[0, 6000, 300, 'running']],
+  };
+  assert.equal(estimate20K(20000, data), 6000);
+  assert.equal(estimate20K(19999, data), undefined);
+  assert.equal(estimate20K(22000, data), undefined);
+  assert.equal(estimate20K(20000, {}), undefined);
 });

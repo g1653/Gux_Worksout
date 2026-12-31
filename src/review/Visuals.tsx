@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useState, useMemo } from 'react';
+import type { PaceTimeline } from './longSplit';
 import { activityTypeLabel } from '@/components/Dashboard/utils/activityTypes';
 import { parseMovingTime } from '@/components/Dashboard/hooks/useActivities';
 import {
@@ -63,7 +64,7 @@ export function Route({ a, glow = false }: { a: A; glow?: boolean }) {
   );
 }
 
-type Timeline = {
+type Timeline = PaceTimeline & {
   route_points?: [number, number, number][];
   heartrate_bins?: [number, number, number | null, string][];
   elevation_bins?: [number, number, number, string][];

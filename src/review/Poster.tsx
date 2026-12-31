@@ -19,7 +19,7 @@ import {
   total,
   wt,
   trails,
-  rides,
+  runs,
   yb,
   trace,
   pathInBox,
@@ -28,7 +28,8 @@ import {
   through,
 } from './data';
 
-import { profile, skyline } from './Visuals';
+import { profile, skyline, timeline } from './Visuals';
+import { estimate20K } from './longSplit';
 import { trip, type Trip } from './roadTrip';
 
 const recapTop = 1605;
@@ -76,12 +77,37 @@ function drawRoute(c: CanvasRenderingContext2D, route: Trip, zh: boolean) {
   c.restore();
 }
 
+async function best20K() {
+  const results = await Promise.all(
+    runs
+      .filter((a) => a.distance >= 20000)
+      .map(async (activity) => {
+        // Stored best_efforts use elapsed time, which can include watch stops.
+        const seconds = estimate20K(
+          activity.distance,
+          await timeline(activity.run_id)
+        );
+        return {
+          key: '20K',
+          activity,
+          time: seconds ?? Infinity,
+        };
+      })
+  );
+  return results
+    .filter((r) => Number.isFinite(r.time))
+    .sort((a, b) => a.time - b.time)[0];
+}
+
 async function draw(
   canvas: HTMLCanvasElement,
   zh: boolean,
   signal: AbortSignal
 ) {
-  const v = await Promise.all(wt.map((a) => profile(a.run_id)));
+  const [v, longRun] = await Promise.all([
+    Promise.all(wt.map((a) => profile(a.run_id))),
+    best20K(),
+  ]);
   if (signal.aborted) return;
   const c = canvas.getContext('2d')!;
   c.setTransform(2, 0, 0, 2, 0, 0);
@@ -212,25 +238,26 @@ async function draw(
       14
     );
   });
-  const places = zh
-    ? ['雨崩', '凯乐石100 35km', '五台山', '京藏辅路', '奥森']
-    : [
-        'Yubeng',
-        'KAILAS 100 35km',
-        'Mt. Wutai',
-        'Jingzang Service Rd',
-        'Olympic Park',
-      ];
-  if (finalRun)
-    places[4] =
-      (zh ? '奥森 ' : 'Olympic Park ') + km(finalRun.distance) + ' km';
-  const park = finalRun;
-  [yb, [trails[0]], wt, [rides[2]], park ? [park] : []].forEach((stages, i) => {
+  const routes = [
+    { name: zh ? '雨崩' : 'Yubeng', stages: yb },
+    { name: zh ? '凯乐石100 35km' : 'KAILAS 100 35km', stages: [trails[0]] },
+    { name: zh ? '五台山' : 'Mt. Wutai', stages: wt },
+    {
+      name:
+        (zh ? '奥森' : 'Olympic Park') +
+        (finalRun ? ' ' + km(finalRun.distance) + ' km' : ''),
+      stages: finalRun ? [finalRun] : [],
+      finish: true,
+    },
+  ];
+  const step = 952 / routes.length;
+  const width = step - 16;
+  routes.forEach(({ name, stages, finish }, i) => {
     const a = stages[0];
-    const finish = i === 4;
+    const center = 64 + (i + 0.5) * step;
     if (!a && !finish) return;
     c.save();
-    c.translate(64 + i * 192, 1366);
+    c.translate(center - width / 2, 1366);
     c.strokeStyle = finish ? colors.Run : color(a);
     c.lineWidth = 2.4;
     c.lineJoin = 'round';
@@ -238,7 +265,7 @@ async function draw(
     // A finishing flag marks the confirmed outing until its own GPS is available.
     if (finish && !a?.summary_polyline) {
       c.save();
-      c.translate(55, 19);
+      c.translate(width / 2 - 33, 19);
       c.rotate(0.12);
       c.lineWidth = 3.5;
       c.stroke(new Path2D('M0 91V0h72v48H0'));
@@ -248,24 +275,24 @@ async function draw(
           if ((x + y) % 2 === 0) c.fillRect(x * 12, y * 12, 12, 12);
       c.restore();
     } else if (stages.length > 1) {
-      c.stroke(new Path2D(tripPath(stages, 176, 128)));
+      c.stroke(new Path2D(tripPath(stages, width, 128)));
     } else {
       const p = trace(a),
         clip = Math.ceil(p.length * 0.06);
-      c.stroke(new Path2D(pathInBox(p.slice(clip, -clip), 176, 128)));
+      c.stroke(new Path2D(pathInBox(p.slice(clip, -clip), width, 128)));
     }
     c.restore();
     c.save();
-    c.translate(152 + i * 192, 0);
+    c.translate(center, 0);
     c.textAlign = 'center';
     c.fillStyle = white;
     c.font = '500 23px "Helvetica Neue","PingFang SC",sans-serif';
     const size = Math.min(
       23,
-      Math.floor((23 * 174) / c.measureText(places[i]).width)
+      Math.floor((23 * width) / c.measureText(name).width)
     );
     c.font = '500 ' + size + 'px "Helvetica Neue","PingFang SC",sans-serif';
-    c.fillText(places[i], 0, 1530);
+    c.fillText(name, 0, 1530);
     c.fillStyle = gray;
     c.font = '20px Menlo,monospace';
     const end = stages[stages.length - 1];
@@ -299,15 +326,19 @@ async function draw(
     green,
     600
   );
-  records.forEach(({ key, time: seconds, activity }, i) => {
-    const y = 166 + i * 155;
+  const splits = longRun ? [...records, longRun] : records;
+  const splitHeight = 468 / splits.length;
+  splits.forEach(({ key, time: seconds, activity }, i) => {
+    const y = 85 + (i + 0.5) * splitHeight;
     if (i > 0) {
       c.fillStyle = '#31404a';
-      c.fillRect(586, y - 76, 430, 1);
+      c.fillRect(586, y - splitHeight / 2 + 7, 430, 1);
     }
     label(key, 586, y, 34, white, 600);
     if (activity) label(md(activity), 586, y + 39, 22, gray);
-    label(time(seconds), 1016, y + 29, 68, white, 600, true);
+    const rounded = Math.round(seconds);
+    const prefix = rounded >= 3600 ? Math.floor(rounded / 3600) + ':' : '';
+    label(prefix + time(rounded % 3600), 1016, y + 29, 63, white, 600, true);
   });
   c.restore();
   drawRoute(c, trip, zh);
