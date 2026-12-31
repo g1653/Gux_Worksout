@@ -90,7 +90,7 @@ const DashboardContent = () => {
     [activities]
   );
   const running = useMemo(
-    () => activities.filter((a) => isRunning(a.type)),
+    () => activities.filter((a) => a.type === 'Run'),
     [activities]
   );
   const provinceFiltered = useMemo(
@@ -150,10 +150,33 @@ const DashboardContent = () => {
       </Helmet>
       <header className="bg-[var(--color-bg)]/70 sticky top-0 z-50 border-b border-[var(--color-border)] backdrop-blur-md">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link to="/" className="text-xl font-bold">
-            {brand}
-            <span className="text-[var(--color-run)]">.</span>PAGE
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link to="/" className="text-xl font-bold">
+              {brand}
+              <span className="text-[var(--color-run)]">.</span>PAGE
+            </Link>
+            <Link
+              to="/year-in-review/2026"
+              state={{
+                from: location.pathname + location.search + location.hash,
+              }}
+              className="inline-flex items-center gap-2 rounded-md border border-[var(--color-border)] px-2 py-1 text-xs font-semibold hover:text-[var(--color-accent)]"
+            >
+              <svg
+                width="22"
+                height="15"
+                fill="none"
+                viewBox="0 0 22 15"
+                aria-hidden="true"
+              >
+                <path
+                  d="M1 13L8 3l3 4 4-6 6 12H1Zm6 0 4-6"
+                  stroke="currentColor"
+                />
+              </svg>
+              {locale === 'zh' ? '2026 年报' : '2026 Review'} ↗
+            </Link>
+          </div>
           <nav
             className="flex flex-wrap items-center gap-3 sm:gap-6"
             aria-label="主导航"
@@ -317,7 +340,9 @@ const DashboardContent = () => {
                   />
                 )}
                 <PersonalBest
-                  activities={allExercise}
+                  activities={allExercise.filter(
+                    (a) => !isRunning(a.type) || a.type === 'Run'
+                  )}
                   onSelectActivity={selectActivity}
                 />
                 <CalendarWidget

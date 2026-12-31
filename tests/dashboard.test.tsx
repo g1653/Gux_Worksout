@@ -1050,14 +1050,15 @@ test('mixed sport summaries retain independent distances and empty calendar days
     }),
   ];
   assert.deepEqual(sportDistances(items), [
-    { type: 'Run', distance: 8000 },
+    { type: 'Run', distance: 3000 },
+    { type: 'Trail Run', distance: 5000 },
     { type: 'Ride', distance: 40000 },
   ]);
   const chart = summarySportChart(items, 'month', '2026-11');
   assert.equal(chart.length, 30);
-  assert.deepEqual(chart[0], { label: '01', Run: 5, Ride: 40 });
-  assert.deepEqual(chart[1], { label: '02', Run: 3, Ride: 0 });
-  assert.deepEqual(chart[2], { label: '03', Run: 0, Ride: 0 });
+  assert.deepEqual(chart[0], { label: '01', Run: 0, 'Trail Run': 5, Ride: 40 });
+  assert.deepEqual(chart[1], { label: '02', Run: 3, 'Trail Run': 0, Ride: 0 });
+  assert.deepEqual(chart[2], { label: '03', Run: 0, 'Trail Run': 0, Ride: 0 });
 });
 
 test('mixed heatmap days use independent sport intensity and preserve zero-distance training', () => {
@@ -1150,4 +1151,116 @@ test('road trip coverage spans years and rejects missing or reversed end dates',
     roadTripDates({ ...trip, end_date_local: '2025-12-01' }),
     []
   );
+});
+
+import { reviewedActivities } from '../src/utils/reviewedActivities';
+test('reviewed pairs require a surviving full recording and never mutate the export', () => {
+  const segment = activity({ run_id: 20222183706 });
+  const full = activity({ run_id: 17009283398 });
+  const ping = activity({ run_id: 21480416579, moving_time: '3:29:33' });
+  assert.deepEqual(reviewedActivities([segment]), [segment]);
+  const result = reviewedActivities([segment, full, ping]);
+  assert.equal(result.length, 2);
+  assert.equal(result[0], full);
+  assert.equal(result[1].moving_time, '0:43:53');
+  assert.equal(ping.moving_time, '3:29:33');
+  assert.equal(
+    reviewedActivities([{ ...ping, moving_time: '0:51:00' }])[0].moving_time,
+    '0:51:00'
+  );
+});
+
+import { parkRun } from '../src/review/parkRun';
+test('the year-end plan never contributes mileage, only the longest matching actual run is featured', () => {
+  const base = activity({
+    type: 'Run',
+    start_date_local: '2026-12-31 15:00:00',
+    name: '奥森',
+    distance: 20123,
+  });
+  const misses = [
+    { ...base, name: '其他', summary_polyline: null },
+    { ...base, type: 'Trail Run' },
+    { ...base, start_date_local: '2026-12-30 15:00:00' },
+  ];
+  assert.equal(parkRun(misses), undefined);
+  assert.equal(parkRun([...misses, { ...base, distance: 1300 }, base]), base);
+});
+
+import { summaryBySport } from '../src/review/summaryBySport';
+test('poster sums active time once per sport including zero-distance training and named workout sessions', () => {
+  const items = [
+    activity({ type: 'Workout', name: '晚间乒乓球', moving_time: '0:43:53' }),
+    activity({ type: 'Soccer', moving_time: '0:45:12' }),
+    activity({ type: 'Workout', name: '下午 足球', moving_time: '1:15:21' }),
+    activity({
+      type: 'Workout',
+      name: '灵活度提高',
+      distance: 0,
+      moving_time: '0:16:25',
+    }),
+    activity({ type: 'Trail Run', moving_time: '1:00:05' }),
+    activity({ type: 'Run', moving_time: '0:10:00' }),
+  ];
+  const result = summaryBySport(items);
+  assert.deepEqual(
+    result.map((r) => [r.type, r.seconds]),
+    [
+      ['Run', 600],
+      ['Trail Run', 3605],
+      ['Soccer', 7233],
+      ['TableTennis', 2633],
+      ['Workout', 985],
+    ]
+  );
+  assert.equal(
+    result.reduce((s, r) => s + r.count, 0),
+    items.length
+  );
+  assert.equal(
+    result.reduce((s, r) => s + r.seconds, 0),
+    summarize(items).seconds
+  );
+  assert.equal(items[2].type, 'Workout');
+});
+
+import { compareYears, percentChange } from '../src/review/compareYears';
+test('annual comparison uses recorded road splits only and counts all sessions in their own sport', () => {
+  const five = (elapsed_time: number) => ({
+    name: '5K',
+    distance: 5000,
+    elapsed_time,
+  });
+  const slower = activity({ best_efforts: [five(1500)] });
+  const faster = activity({
+    best_efforts: [
+      five(1440),
+      { name: '1K', distance: 1000, elapsed_time: 250 },
+    ],
+  });
+  const trail = activity({
+    type: 'Trail Run',
+    distance: 9000,
+    best_efforts: [five(1200)],
+  });
+  const missing = activity({ best_efforts: null, distance: 10000 });
+  const { efforts, sports } = compareYears(
+    [slower],
+    [faster, missing, trail, activity({ type: 'VirtualRide' })]
+  );
+  assert.deepEqual(
+    efforts.map((e) => [e.key, e.saved]),
+    [['5K', 60]]
+  );
+  assert.equal(efforts[0].after.activity, faster);
+  assert.equal(sports.find((s) => s.type === 'Run')?.after.distance, 17000);
+  assert.equal(sports.find((s) => s.type === 'Trail Run')?.after.count, 1);
+  assert.equal(sports.find((s) => s.type === 'Ride')?.after.count, 0);
+  assert.equal(compareYears([faster], [slower]).efforts[0].saved, -60);
+});
+test('annual change uses last year as the baseline and handles missing baselines', () => {
+  assert.equal(percentChange(20, 40), '+100%');
+  assert.equal(percentChange(20, 5), '-75%');
+  assert.equal(percentChange(20, 20), '0%');
+  assert.equal(percentChange(0, 1), '—');
 });

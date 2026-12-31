@@ -37,7 +37,11 @@ export function summarize(activities: Activity[]) {
     speed: seconds > 0 ? distance / seconds : 0,
     maxDistance: Math.max(0, ...activities.map((a) => a.distance)),
     maxSpeed: Math.max(0, ...speeds),
-    elevation: activities.reduce((sum, a) => sum + (a.elevation_gain ?? 0), 0),
+    elevation: activities.reduce(
+      (sum, a) =>
+        sum + (a.type === 'VirtualRide' ? 0 : (a.elevation_gain ?? 0)),
+      0
+    ),
     heartRate: heartRates.length
       ? heartRates.reduce((sum, a) => sum + a.average_heartrate!, 0) /
         heartRates.length

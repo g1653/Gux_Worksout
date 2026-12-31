@@ -3,6 +3,7 @@ import { isRunning, isCycling, isHiking } from './activityTypes';
 
 export const sportPalettes: Record<string, string[]> = {
   Run: ['#fed7aa', '#fb923c', '#f97316', '#ea580c'],
+  'Trail Run': ['#fde68a', '#facc15', '#eab308', '#ca8a04'],
   Ride: ['#bfdbfe', '#60a5fa', '#3b82f6', '#2563eb'],
   Hike: ['#bbf7d0', '#4ade80', '#22c55e', '#16a34a'],
   Swim: ['#cffafe', '#67e8f9', '#06b6d4', '#0891b2'],
@@ -10,6 +11,7 @@ export const sportPalettes: Record<string, string[]> = {
   Training: ['#fce7f3', '#f9a8d4', '#ec4899', '#db2777'],
 };
 export function sportGroup(type: string): string {
+  if (/^trail[ _-]?run$/i.test(type)) return 'Trail Run';
   if (isRunning(type)) return 'Run';
   if (isCycling(type)) return 'Ride';
   if (isHiking(type)) return 'Hike';

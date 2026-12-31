@@ -59,3 +59,9 @@ pnpm dev
 | 工作流 | 检查触发条件、权限和依赖，分别验证部署与同步 |
 
 `pnpm run lint` 带自动修复，`pnpm run ci` 还会格式化文件，避免用它们做纯只读检查。禁用真实同步时只运行离线测试。若环境不支持某项，记录具体未测项。
+
+## 年度报告本地验收
+
+在开发分支启动 Vite 后访问 `/year-in-review/2026`。年报独立加载，`#08` 等数字锚点可直接定位页面。使用首页或汇总页的入口检查返回位置。检查桌面和手机视口、详情弹层、键盘与滑动翻页、图源和末页 PNG 导出。核心代码位于 [src/review](src/review)，公共摄影素材位于 [public/review](public/review)。正文使用 `public/review/` 的六张 WebP 照片。共享活动筛选位于 [reviewedActivities.ts](src/utils/reviewedActivities.ts)。
+
+[roadTrip.ts](src/review/roadTrip.ts) 读取 [sichuan.json](src/review/sichuan.json) 中的自驾汇总、投影后的 SVG 路线和地点列表。检查 `#15` 的地图、途经点与相册、`#16` 的往年回顾和 `#17` 的海报。海报为 2160 × 4680 PNG，底部左侧显示自驾地图，右侧列出跑步最佳分段。

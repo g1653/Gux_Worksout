@@ -16,6 +16,7 @@ import {
 import '@/styles/index.css';
 import { withOptionalGAPageTracking } from './utils/trackRoute';
 
+const YearReview = React.lazy(() => import('@/review/YearReview'));
 const Dashboard = React.lazy(() => import('@/pages/dashboard'));
 // Keep old bookmarks useful without shipping the old pages.
 const Redirect = ({ to }: { to: string }) => {
@@ -37,6 +38,28 @@ const dashboard = withOptionalGAPageTracking(
 const routes = createBrowserRouter(
   [
     { path: '/', element: dashboard },
+    {
+      path: 'year-in-review/2026',
+      element: (
+        <React.Suspense
+          fallback={
+            <div
+              role="status"
+              style={{
+                background: '#080d11',
+                color: 'white',
+                height: '100dvh',
+                padding: '8vw',
+              }}
+            >
+              GUXIANG / 2026
+            </div>
+          }
+        >
+          <YearReview />
+        </React.Suspense>
+      ),
+    },
     { path: 'summary', element: dashboard },
     { path: 'dashboard', element: <Redirect to="/" /> },
     { path: 'dashboard/summary', element: <Redirect to="/summary" /> },

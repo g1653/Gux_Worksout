@@ -7,7 +7,8 @@ import {
 } from '@/utils/utils';
 import activityData from '@/static/activities.json';
 
-const activities = activityData as Activity[];
+import { reviewedActivities } from '@/utils/reviewedActivities';
+export const activities = reviewedActivities(activityData as Activity[]);
 
 // standardize country names for consistency between mapbox and activities data
 const standardizeCountryName = (country: string): string => {
